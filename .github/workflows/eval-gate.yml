@@ -9,9 +9,10 @@
 name: Eval gate
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  # Manual only: the gate calls the models, so it runs on demand (with secrets
+  # configured) rather than on every push. Re-enable pull_request / push below
+  # to gate automatically once ANTHROPIC_API_KEY and OPENAI_API_KEY are set as
+  # repository secrets.
   workflow_dispatch:
 
 jobs:
