@@ -1,0 +1,49 @@
+# Eval gate: the quality check for non-deterministic chat output.
+#
+# Deterministic UI tests gate the app's behaviour; this gate guards the AI's
+# behaviour. On every change it grades the assistant's answers against the golden
+# dataset (correctness, faithfulness, compliance, abstention) and fails the build
+# if the pass rate drops below the threshold. That is what lets an AI feature
+# ship daily instead of waiting on a manual eval review.
+
+name: Eval gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python and dependencies
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -r requirements.txt
+
+      - name: Run eval gate
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          # No Phoenix collector in CI; tracing is skipped automatically.
+          .venv/bin/python -m evals.run_evals --no-phoenix --gate-threshold 0.85
+
+      - name: Build HTML report
+        if: ${{ !cancelled() }}
+        run: .venv/bin/python -m evals.report
+
+      - name: Upload eval report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: eval_results/
+          retention-days: 7
