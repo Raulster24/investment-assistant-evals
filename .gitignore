@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.phoenix/
+phoenix_data/
+eval_results/
+.deepeval/
+.deepeval-cache.json
+*.log
+.DS_Store

@@ -1,0 +1,15 @@
+# Chat system under test
+anthropic>=0.40
+rank-bm25>=0.2.2
+fastapi>=0.110
+uvicorn>=0.29
+python-dotenv>=1.0
+
+# Evaluation
+deepeval>=2.0
+openai>=1.40
+
+# Tracing and observability (Arize Phoenix, Apache-2.0)
+arize-phoenix>=7.0
+arize-phoenix-otel>=0.6
+openinference-instrumentation-anthropic>=0.1
